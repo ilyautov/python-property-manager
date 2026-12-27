@@ -224,6 +224,29 @@ class PropertyManagerTestCase(unittest.TestCase):
             assert p.is_cached
             assert p.is_writable
 
+    def test_accessor_errors(self):
+        """Propagate AttributeError raised inside custom setters and deleters."""
+        class Example(object):
+
+            @mutable_property
+            def value(self):
+                return 'default'
+
+            @value.setter
+            def value(self, value):
+                raise AttributeError('invalid assignment')
+
+            @value.deleter
+            def value(self):
+                raise AttributeError('invalid deletion')
+
+        obj = Example()
+        with self.assertRaises(AttributeError):
+            obj.value = 'rejected'
+        self.assertEqual(obj.value, 'default')
+        with self.assertRaises(AttributeError):
+            del obj.value
+
     def test_setters(self):
         """Test that custom properties support setters."""
         class SetterTest(object):

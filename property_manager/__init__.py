@@ -805,11 +805,10 @@ class custom_property(property):
         # Calculate the property's dotted name only once.
         dotted_name = format_property(obj, self.__name__)
         # Evaluate the property's setter (if any).
-        try:
+        if self.fset is not None:
             logger.spam("%s calling setter with value %r ..", dotted_name, value)
             super(custom_property, self).__set__(obj, value)
-        except AttributeError:
-            logger.spam("%s setter raised attribute error, falling back.", dotted_name)
+        else:
             if self.writable:
                 # Override a computed or previously assigned value.
                 logger.spam("%s overriding computed value to %r ..", dotted_name, value)
@@ -843,11 +842,10 @@ class custom_property(property):
         # Calculate the property's dotted name only once.
         dotted_name = format_property(obj, self.__name__)
         # Evaluate the property's deleter (if any).
-        try:
+        if self.fdel is not None:
             logger.spam("%s calling deleter ..", dotted_name)
             super(custom_property, self).__delete__(obj)
-        except AttributeError:
-            logger.spam("%s deleter raised attribute error, falling back.", dotted_name)
+        else:
             if self.resettable:
                 # Reset the computed or overridden value.
                 logger.spam("%s clearing assigned or computed value ..", dotted_name)
